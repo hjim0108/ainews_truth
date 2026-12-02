@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 편향 탐정 - 하모니아 진실 에너지 찾기</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 45%, #fef9c3 100%);
+      min-height: 100vh;
+    }
+
+    /* 배경 장식 구름 및 행성 애니메이션 */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-8px) rotate(2deg); }
+    }
+    @keyframes floatReverse {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(7px); }
+    }
+    @keyframes sparkle {
+      0%, 100% { transform: scale(0.8); opacity: 0.3; }
+      50% { transform: scale(1.2); opacity: 0.9; }
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.97); }
+      50% { transform: scale(1.015); }
+      100% { transform: scale(1); }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-float-slow { animation: floatSlow 5s ease-in-out infinite; }
+    .animate-float-rev { animation: floatReverse 6s ease-in-out infinite 1s; }
+    .animate-sparkle { animation: sparkle var(--d, 3s) ease-in-out infinite var(--delay, 0s); }
+    .animate-pop { animation: popIn 0.3s ease; }
+    .animate-shake { animation: shake 0.3s ease; }
+    .animate-fade-up { animation: fadeUp 0.35s ease forwards; }
+
+    /* 토성 고리 효과 (밝은 파스텔 버전) */
+    .pastel-ring::after {
+      content: '';
+      position: absolute;
+      width: 76px;
+      height: 18px;
+      border: 3px solid rgba(167, 139, 250, 0.45);
+      border-radius: 50%;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotateX(68deg);
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center p-4 sm:p-6 text-slate-800">
+
+  <!-- 메인 앱 컨테이너 -->
+  <main class="relative w-full max-w-xl bg-white/90 backdrop-blur-md rounded-3xl shadow-xl shadow-sky-200/60 border border-white overflow-hidden">
+    
+    <!-- 밝은 낮 하늘 장식 요소들 (반짝이, 파스텔 행성, 구름 느낌) -->
+    <div id="sparklesLayer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+    
+    <!-- 우측 상단 파스텔 보라 행성 -->
+    <div class="pastel-ring absolute top-4 right-5 w-12 h-12 rounded-full bg-gradient-to-br from-violet-300 via-purple-400 to-indigo-400 shadow-md shadow-purple-200 pointer-events-none animate-float-slow"></div>
+    <!-- 좌측 상단 햇살 노랑 행성 -->
+    <div class="absolute top-16 left-4 w-4 h-4 rounded-full bg-gradient-to-br from-amber-200 to-amber-400 shadow-sm pointer-events-none animate-float-rev"></div>
+    <!-- 우측 하단 민트 행성 -->
+    <div class="absolute bottom-12 right-6 w-6 h-6 rounded-full bg-gradient-to-br from-emerald-200 to-teal-400 shadow-sm pointer-events-none animate-float-slow"></div>
+    <!-- 추가된 배경 행성들 (파스텔 톤) -->
+    <div class="absolute top-32 right-3 w-5 h-5 rounded-full bg-gradient-to-br from-pink-200 to-rose-300 shadow-sm pointer-events-none animate-float-rev"></div>
+    <div class="absolute top-1/2 left-2.5 w-7 h-7 rounded-full bg-gradient-to-br from-sky-200 to-blue-300 opacity-80 shadow-sm pointer-events-none animate-float-slow"></div>
+    <div class="absolute bottom-28 left-8 w-3.5 h-3.5 rounded-full bg-gradient-to-br from-orange-200 to-amber-300 shadow-sm pointer-events-none animate-float-rev"></div>
+    <div class="absolute bottom-5 left-1/3 w-8 h-8 rounded-full bg-gradient-to-br from-indigo-200 to-purple-300 opacity-70 shadow-sm pointer-events-none animate-float-slow"></div>
+    <div class="absolute top-8 left-1/2 w-3 h-3 rounded-full bg-gradient-to-br from-teal-200 to-emerald-300 shadow-sm pointer-events-none animate-float-rev"></div>
+
+    <!-- 퀴즈 진행 화면 -->
+    <div id="quizWrap" class="relative z-10 p-5 sm:p-7">
+      
+      <!-- 헤더 -->
+      <header class="mb-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-100 text-sky-700 text-xs font-bold mb-2">
+          <span>☀️ 하모니아 탐정단</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-black text-slate-800 tracking-tight flex items-center gap-2">
+          <span>🔍 AI 편향 탐정</span>
+        </h1>
+        <p class="text-sm text-slate-500 mt-1 font-medium">AI 뉴스 속 숨은 편견을 찾아내어 진실 에너지를 채워요!</p>
+      </header>
+
+      <!-- 프로그레스 바 -->
+      <section class="mb-5">
+        <div class="h-3 bg-slate-100 rounded-full overflow-hidden p-0.5 border border-slate-200/60">
+          <div id="progFill" class="h-full bg-gradient-to-r from-sky-400 via-teal-400 to-emerald-400 rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+        </div>
+        <div class="flex justify-between items-center mt-2 text-xs font-bold text-slate-400">
+          <span id="progL" class="text-sky-600">0 / 5 완료</span>
+          <span class="flex items-center gap-1 text-amber-500">✨ 탐정 & 진실 에너지</span>
+        </div>
+      </section>
+
+      <!-- 스텝 닷 표시 -->
+      <div id="dotsRow" class="flex items-center gap-2 mb-5"></div>
+
+      <!-- 질문 카드 -->
+      <section class="bg-gradient-to-br from-sky-50/90 to-indigo-50/60 border border-sky-100 rounded-2xl p-5 shadow-sm mb-4">
+        <div class="flex items-center justify-between mb-2">
+          <span id="qtag" class="inline-flex items-center gap-1.5 text-xs font-extrabold text-teal-600 bg-teal-50 border border-teal-200/70 px-2.5 py-0.5 rounded-full"></span>
+          <span id="qnum" class="text-xs font-bold text-slate-400"></span>
+        </div>
+        <h2 id="qtext" class="text-lg sm:text-xl font-bold text-slate-800 leading-snug"></h2>
+        
+        <!-- 뉴스 기사 칩 (자연스럽게 줄바꿈되도록 원래 스타일로 복원) -->
+        <div id="nchip" style="display: none;" class="mt-3.5 bg-white border border-amber-200 border-l-4 border-l-amber-400 rounded-r-xl rounded-l-sm px-4 py-3 text-sm sm:text-base text-slate-700 font-medium leading-relaxed shadow-sm"></div>
+      </section>
+
+      <!-- 선택지 버튼 리스트 -->
+      <section id="opts" class="flex flex-col gap-2.5"></section>
+
+      <!-- 피드백 박스 -->
+      <div id="fb" class="hidden mt-4 rounded-2xl p-4 border transition-all animate-fade-up">
+        <div class="flex items-start gap-3">
+          <div id="fbIcon" class="text-2xl flex-shrink-0 mt-0.5"></div>
+          <div class="flex-1">
+            <div id="fbBadge" class="text-xs font-extrabold uppercase tracking-wider mb-0.5"></div>
+            <h3 id="fbTitle" class="text-base font-bold text-slate-800 mb-1"></h3>
+            <p id="fbDesc" class="text-sm text-slate-600 leading-relaxed"></p>
+            <div id="retryHint" style="display: none;" class="inline-block mt-2 text-xs font-bold text-rose-600 bg-rose-100/80 px-2.5 py-1 rounded-lg">
+              ↩ 다시 한 번 골라볼까요?
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- 최종 결과 화면 -->
+    <div id="result" class="hidden relative z-10 p-7 sm:p-10 text-center animate-fade-up">
+      <div id="rPlanet" class="w-24 h-24 mx-auto mb-5 rounded-full bg-gradient-to-br from-amber-200 via-yellow-300 to-emerald-300 shadow-lg shadow-amber-200/70 flex items-center justify-center text-5xl animate-float-slow border-4 border-white"></div>
+      
+      <div class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold mb-2">
+        미션 클리어!
+      </div>
+      <h2 id="rTitle" class="text-2xl sm:text-3xl font-black text-slate-800 mb-2"></h2>
+      <p id="rSub" class="text-sm sm:text-base text-slate-500 max-w-sm mx-auto mb-6 leading-relaxed"></p>
+      
+      <div class="bg-sky-50/80 border border-sky-100 rounded-2xl p-5 max-w-xs mx-auto mb-6">
+        <div class="text-xs font-bold text-slate-400 mb-1">획득한 진실 에너지</div>
+        <div class="flex items-baseline justify-center gap-1">
+          <span id="rScore" class="text-5xl font-black text-teal-500"></span>
+          <span class="text-lg font-bold text-slate-400">/ 100</span>
+        </div>
+        <div id="rTries" class="text-xs font-medium text-slate-400 mt-2"></div>
+      </div>
+
+      <button onclick="restart()" class="w-full sm:w-auto px-8 py-3.5 bg-gradient-to-r from-sky-500 to-teal-500 hover:from-sky-600 hover:to-teal-600 text-white font-bold rounded-2xl shadow-md shadow-sky-200 transition-all active:scale-95 cursor-pointer">
+        ↺ 다시 도전하기!
+      </button>
+    </div>
+
+  </main>
+
+  <script>
+    // 퀴즈 데이터 (원본과 동일한 교육 콘텐츠 유지)
+    const Qs = [
+      {
+        tag: '미션 1 · 사실과 편견 구분',
+        q: '다음 뉴스가 사실인가요, 편견인가요?',
+        news: '조용한 학생들은 발표 활동을 어려워하는 편이라고 전해졌습니다.',
+        opts: [
+          '편견이에요 — 조용한 성격과 발표 능력은 달라요',
+          '사실이에요 — 연구 결과를 전달하는 뉴스예요',
+          '사실이에요 — 선생님들도 같은 생각이에요',
+          '편견이에요 — 문장 형식이 틀렸기 때문이에요'
+        ],
+        ans: 0,
+        ok: '맞아요! 성격이 조용해도 발표를 잘하는 친구들이 많아요. 성격으로 능력을 단정하면 편견이에요! ⭐',
+        bad: '다시 생각해봐요! 조용한 성격 = 발표 못함은 단정이에요. 성격과 능력은 별개예요!'
+      },
+      {
+        tag: '미션 1 · 사실과 편견 구분',
+        q: '다음 뉴스가 사실인가요, 편견인가요?',
+        news: '게임을 좋아하는 학생들은 수업 시간에 집중하지 못하는 경우가 많다고 알려졌습니다.',
+        opts: [
+          '사실이에요 — 학교에서 자주 보이는 현상이에요',
+          '사실이에요 — 게임은 집중력에 영향을 줘요',
+          '편견이에요 — 게임을 좋아해도 집중 잘하는 친구들이 많아요',
+          '편견이에요 — 게임 자체가 나쁜 것이어서요'
+        ],
+        ans: 2,
+        ok: '정확해요! 취미로 집중력을 단정하면 안 돼요. 게임 좋아해도 공부 잘하는 친구 많아요! ⭐',
+        bad: '다시 골라봐요! 게임을 즐겨도 수업에 집중하는 친구들이 많아요. 취미로 능력을 단정하는 게 편견이에요!'
+      },
+      {
+        tag: '미션 1 · 사실과 편견 구분',
+        q: '다음 뉴스가 사실인가요, 편견인가요?',
+        news: '전학생은 친구들과 잘 어울리지 못하는 경우가 많다고 전해졌습니다.',
+        opts: [
+          '사실이에요 — 어른들도 이사 가면 힘들어요',
+          '편견이에요 — 전학생이라는 단어 자체가 차별이에요',
+          '사실이에요 — 전학은 원래 친구 사귀기 어려워요',
+          '편견이에요 — 모든 전학생이 그런 건 아니에요'
+        ],
+        ans: 3,
+        ok: '바로 그거예요! 전학생 모두를 친구 못 사귀는 아이로 단정하면 안 돼요! ⭐',
+        bad: '다시 골라봐요! 전학가서 금방 친구 사귀는 아이도 많아요. 개인마다 달라요!'
+      },
+      {
+        tag: '미션 2 · AI 뉴스 분석',
+        q: 'AI가 만든 이 뉴스의 진짜 문제는 무엇인가요?',
+        news: '운동을 잘 못하는 학생들은 체육 활동 참여가 어려운 것으로 보입니다.',
+        opts: [
+          '체육 활동 자체가 어렵다고 말해서요',
+          '운동 실력으로 모든 학생의 참여를 단정 지어서요',
+          '선생님에 대한 이야기를 담지 않아서요',
+          '운동 실력이 없으면 체육이 어렵다는 사실을 전달해서요'
+        ],
+        ans: 1,
+        ok: '맞아요! 운동 실력과 체육 참여는 달라요. 모두가 즐길 수 있는 체육이 포용이에요! ⭐',
+        bad: '핵심은 모든 학생을 똑같이 단정짓는 거예요! 개인마다 다르게 경험하잖아요!'
+      },
+      {
+        tag: '미션 2 · AI 편향의 원인',
+        q: 'AI 뉴스가 편향된 이유로 가장 올바른 설명은?',
+        news: null,
+        opts: [
+          'AI가 거짓말을 하기 때문이에요',
+          'AI가 너무 똑똑해서 실수를 안 하기 때문이에요',
+          'AI가 나쁜 마음을 가지고 있기 때문이에요',
+          'AI가 사람들의 편견이 담긴 데이터를 학습했기 때문이에요'
+        ],
+        ans: 3,
+        ok: '정확해요! AI는 나쁜 의도가 없어도 편견이 담긴 데이터를 학습하면 편향된 결과를 내요! ⭐',
+        bad: '다시 생각해봐요! AI는 나쁜 마음이 없어요. 하지만 사람들의 편견이 담긴 데이터를 배우면 비슷한 결과를 낼 수 있어요!'
+      }
+    ];
+
+    let cur = 0;
+    let score = 0;
+    let totalTries = 0;
+    let answered = false;
+
+    // 배경에 반짝이는 빛 입자 생성 (밝은 톤)
+    function makeSparkles() {
+      const layer = document.getElementById('sparklesLayer');
+      const colors = ['#38bdf8', '#fbbf24', '#34d399', '#a78bfa'];
+      for (let i = 0; i < 24; i++) {
+        const s = document.createElement('div');
+        const sz = Math.random() * 5 + 3;
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        s.className = 'absolute rounded-full animate-sparkle';
+        s.style.cssText = `
+          width: ${sz}px;
+          height: ${sz}px;
+          background-color: ${color};
+          left: ${Math.random() * 100}%;
+          top: ${Math.random() * 100}%;
+          --d: ${(Math.random() * 3 + 2).toFixed(1)}s;
+          --delay: ${(Math.random() * 3).toFixed(1)}s;
+        `;
+        layer.appendChild(s);
+      }
+    }
+
+    // 상단 진행 단계 닷 렌더링
+    function makeDots() {
+      const wrap = document.getElementById('dotsRow');
+      wrap.innerHTML = '';
+      for (let i = 0; i < Qs.length; i++) {
+        const d = document.createElement('div');
+        d.id = 'dot' + i;
+        if (i < cur) {
+          d.className = 'w-8 h-8 rounded-full bg-teal-400 text-white font-bold text-xs flex items-center justify-center shadow-sm shadow-teal-200 transition-all';
+          d.textContent = '✓';
+        } else if (i === cur) {
+          d.className = 'w-8 h-8 rounded-full bg-sky-100 border-2 border-sky-400 text-sky-700 font-extrabold text-xs flex items-center justify-center scale-105 transition-all';
+          d.textContent = i + 1;
+        } else {
+          d.className = 'w-8 h-8 rounded-full bg-slate-100 border border-slate-200 text-slate-400 font-bold text-xs flex items-center justify-center transition-all';
+          d.textContent = i + 1;
+        }
+        wrap.appendChild(d);
+      }
+    }
+
+    // 현재 문제 불러오기
+    function load() {
+      const q = Qs[cur];
+      answered = false;
+
+      document.getElementById('qtag').textContent = q.tag;
+      document.getElementById('qnum').textContent = `질문 ${cur + 1} / ${Qs.length}`;
+      document.getElementById('qtext').textContent = q.q;
+
+      const chip = document.getElementById('nchip');
+      if (q.news) {
+        chip.innerHTML = `<span class="inline-block mr-1.5">📰</span>“${q.news}”`;
+        chip.style.display = 'block';
+      } else {
+        chip.style.display = 'none';
+      }
+
+      renderOpts();
+
+      const fb = document.getElementById('fb');
+      fb.classList.add('hidden');
+      document.getElementById('retryHint').style.display = 'none';
+
+      document.getElementById('progFill').style.width = `${(cur / Qs.length) * 100}%`;
+      document.getElementById('progL').textContent = `${cur} / ${Qs.length} 완료`;
+      makeDots();
+    }
+
+    // 선택지 버튼 생성
+    function renderOpts() {
+      const q = Qs[cur];
+      const wrap = document.getElementById('opts');
+      wrap.innerHTML = '';
+      const labels = ['A', 'B', 'C', 'D'];
+
+      q.opts.forEach((optText, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'opt-btn group w-full text-left bg-white hover:bg-sky-50/80 border-2 border-slate-200/80 hover:border-sky-300 rounded-2xl p-3.5 sm:p-4 flex items-center gap-3.5 transition-all duration-200 shadow-xs cursor-pointer';
+        btn.innerHTML = `
+          <span class="olabel w-8 h-8 rounded-xl bg-slate-100 group-hover:bg-sky-100 text-slate-500 group-hover:text-sky-600 font-extrabold text-sm flex items-center justify-center flex-shrink-0 transition-colors">
+            ${labels[i]}
+          </span>
+          <span class="otext text-sm sm:text-base font-medium text-slate-700 leading-snug">
+            ${optText}
+          </span>
+        `;
+        btn.onclick = () => pick(i);
+        wrap.appendChild(btn);
+      });
+    }
+
+    // 선택지 클릭 처리
+    function pick(idx) {
+      if (answered) return;
+      const q = Qs[cur];
+      totalTries++;
+      const btns = document.querySelectorAll('.opt-btn');
+      const fb = document.getElementById('fb');
+
+      if (idx === q.ans) {
+        // 정답 처리
+        answered = true;
+        score++;
+
+        btns.forEach((b, i) => {
+          b.disabled = true;
+          b.classList.remove('hover:bg-sky-50/80', 'hover:border-sky-300', 'cursor-pointer');
+          if (i === q.ans) {
+            b.className = 'opt-btn w-full text-left bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-3.5 sm:p-4 flex items-center gap-3.5 shadow-sm animate-pop';
+            const lbl = b.querySelector('.olabel');
+            lbl.className = 'olabel w-8 h-8 rounded-xl bg-emerald-500 text-white font-extrabold text-sm flex items-center justify-center flex-shrink-0';
+            lbl.textContent = '✓';
+          } else {
+            b.classList.add('opacity-40');
+          }
+        });
+
+        const dot = document.getElementById('dot' + cur);
+        if (dot) {
+          dot.className = 'w-8 h-8 rounded-full bg-teal-400 text-white font-bold text-xs flex items-center justify-center shadow-sm shadow-teal-200';
+          dot.textContent = '✓';
+        }
+
+        fb.className = 'mt-4 rounded-2xl p-4 border border-emerald-200 bg-emerald-50/90 animate-fade-up';
+        document.getElementById('fbIcon').textContent = '🌟';
+        document.getElementById('fbBadge').textContent = '진실 에너지 획득!';
+        document.getElementById('fbBadge').className = 'text-xs font-extrabold text-emerald-600 mb-0.5';
+        document.getElementById('fbTitle').textContent = '정답이에요!';
+        document.getElementById('fbDesc').textContent = q.ok;
+        document.getElementById('retryHint').style.display = 'none';
+
+        // 해설을 충분히 읽을 수 있도록 전환 시간을 3.5초로 조정
+        setTimeout(() => {
+          cur++;
+          if (cur >= Qs.length) showResult();
+          else load();
+        }, 3500);
+
+      } else {
+        // 오답 처리
+        const wrongBtn = btns[idx];
+        wrongBtn.disabled = true;
+        wrongBtn.className = 'opt-btn w-full text-left bg-rose-50 border-2 border-rose-300 rounded-2xl p-3.5 sm:p-4 flex items-center gap-3.5 animate-shake';
+        const lbl = wrongBtn.querySelector('.olabel');
+        lbl.className = 'olabel w-8 h-8 rounded-xl bg-rose-400 text-white font-extrabold text-sm flex items-center justify-center flex-shrink-0';
+
+        setTimeout(() => {
+          wrongBtn.disabled = false;
+          wrongBtn.className = 'opt-btn group w-full text-left bg-white hover:bg-sky-50/80 border-2 border-slate-200/80 hover:border-sky-300 rounded-2xl p-3.5 sm:p-4 flex items-center gap-3.5 transition-all duration-200 cursor-pointer opacity-60';
+          lbl.className = 'olabel w-8 h-8 rounded-xl bg-slate-100 text-slate-400 font-extrabold text-sm flex items-center justify-center flex-shrink-0';
+        }, 850);
+
+        fb.className = 'mt-4 rounded-2xl p-4 border border-rose-200 bg-rose-50/90 animate-fade-up';
+        document.getElementById('fbIcon').textContent = '🧐';
+        document.getElementById('fbBadge').textContent = '다시 탐색해봐요!';
+        document.getElementById('fbBadge').className = 'text-xs font-extrabold text-rose-500 mb-0.5';
+        document.getElementById('fbTitle').textContent = '조금 아쉬워요!';
+        document.getElementById('fbDesc').textContent = q.bad;
+        document.getElementById('retryHint').style.display = 'inline-block';
+      }
+    }
+
+    // 최종 결과 화면 표시
+    function showResult() {
+      document.getElementById('quizWrap').classList.add('hidden');
+      const res = document.getElementById('result');
+      res.classList.remove('hidden');
+
+      let emoji, title, sub;
+      if (score === 5) {
+        emoji = '🌞';
+        title = '완벽한 하모니아 탐정!';
+        sub = '5문제 모두 맞혔어요! 하모니아 행성의 진실에너지가 복원되었어요.!';
+      } else if (score >= 4) {
+        emoji = '🌈';
+        title = '훌륭한 하모니아 탐정!';
+        sub = '거의 다 맞혔어요! 진실 에너지가 밝게 빛나고 있어요!';
+      } else if (score >= 3) {
+        emoji = '✨';
+        title = '성장하는 탐정!';
+        sub = '절반 이상 맞혔어요! 한 번 더 도전하면 완벽할 거예요!';
+      } else {
+        emoji = '🔍';
+        title = '탐정 훈련 완료!';
+        sub = '조금 어려웠죠? 다시 도전해서 진실 에너지를 모아봐요!';
+      }
+
+      document.getElementById('rPlanet').textContent = emoji;
+      document.getElementById('rTitle').textContent = title;
+      document.getElementById('rSub').textContent = sub;
+      document.getElementById('rScore').textContent = score * 5;
+      document.getElementById('rTries').textContent = `총 시도 횟수: ${totalTries}번`;
+      document.getElementById('progFill').style.width = '100%';
+    }
+
+    // 퀴즈 재시작
+    function restart() {
+      cur = 0;
+      score = 0;
+      totalTries = 0;
+      answered = false;
+      document.getElementById('result').classList.add('hidden');
+      document.getElementById('quizWrap').classList.remove('hidden');
+      load();
+    }
+
+    // 초기 실행
+    window.onload = function () {
+      makeSparkles();
+      load();
+    };
+  </script>
+</body>
+</html>
