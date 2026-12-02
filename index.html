@@ -62,10 +62,10 @@
     }
   </style>
 </head>
-<body class="flex items-center justify-center p-4 sm:p-6 text-slate-800">
+<body class="flex items-center justify-center p-2 sm:p-4 text-slate-800">
 
-  <!-- 메인 앱 컨테이너 -->
-  <main class="relative w-full max-w-xl bg-white/90 backdrop-blur-md rounded-3xl shadow-xl shadow-sky-200/60 border border-white overflow-hidden">
+  <!-- 메인 앱 컨테이너 (가로 폭 확장 및 세로 높이 최적화) -->
+  <main class="relative w-full max-w-4xl bg-white/90 backdrop-blur-md rounded-3xl shadow-xl shadow-sky-200/60 border border-white overflow-hidden">
     
     <!-- 밝은 낮 하늘 장식 요소들 (반짝이, 파스텔 행성, 구름 느낌) -->
     <div id="sparklesLayer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
@@ -84,58 +84,65 @@
     <div class="absolute top-8 left-1/2 w-3 h-3 rounded-full bg-gradient-to-br from-teal-200 to-emerald-300 shadow-sm pointer-events-none animate-float-rev"></div>
 
     <!-- 퀴즈 진행 화면 -->
-    <div id="quizWrap" class="relative z-10 p-5 sm:p-7">
+    <div id="quizWrap" class="relative z-10 p-4 sm:p-6">
       
-      <!-- 헤더 -->
-      <header class="mb-4">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-100 text-sky-700 text-xs font-bold mb-2">
-          <span>☀️ 하모니아 탐정단</span>
+      <!-- 헤더 & 진행 상태 상단 통합 배치 (세로 공간 절약) -->
+      <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700 text-xs font-bold">
+              ☀️ 하모니아 탐정단
+            </span>
+            <span class="text-xs text-slate-400 font-medium hidden sm:inline">AI 뉴스 속 숨은 편견을 찾아 진실 에너지를 채워요!</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-black text-slate-800 tracking-tight flex items-center gap-2">
+            <span>🔍 AI 편향 탐정</span>
+          </h1>
         </div>
-        <h1 class="text-2xl sm:text-3xl font-black text-slate-800 tracking-tight flex items-center gap-2">
-          <span>🔍 AI 편향 탐정</span>
-        </h1>
-        <p class="text-sm text-slate-500 mt-1 font-medium">AI 뉴스 속 숨은 편견을 찾아내어 진실 에너지를 채워요!</p>
+
+        <!-- 우측 진행률 & 단계 닷 -->
+        <div class="flex flex-col sm:flex-row md:flex-col items-start sm:items-center md:items-end gap-2 min-w-[240px]">
+          <div id="dotsRow" class="flex items-center gap-1.5"></div>
+          <div class="w-full max-w-[240px]">
+            <div class="h-2 bg-slate-100 rounded-full overflow-hidden border border-slate-200/60">
+              <div id="progFill" class="h-full bg-gradient-to-r from-sky-400 via-teal-400 to-emerald-400 rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+            </div>
+            <div class="flex justify-between items-center mt-1 text-[11px] font-bold text-slate-400">
+              <span id="progL" class="text-sky-600">0 / 5 완료</span>
+              <span class="text-amber-500">✨ 진실 에너지</span>
+            </div>
+          </div>
+        </div>
       </header>
 
-      <!-- 프로그레스 바 -->
-      <section class="mb-5">
-        <div class="h-3 bg-slate-100 rounded-full overflow-hidden p-0.5 border border-slate-200/60">
-          <div id="progFill" class="h-full bg-gradient-to-r from-sky-400 via-teal-400 to-emerald-400 rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
-        </div>
-        <div class="flex justify-between items-center mt-2 text-xs font-bold text-slate-400">
-          <span id="progL" class="text-sky-600">0 / 5 완료</span>
-          <span class="flex items-center gap-1 text-amber-500">✨ 탐정 & 진실 에너지</span>
-        </div>
-      </section>
-
-      <!-- 스텝 닷 표시 -->
-      <div id="dotsRow" class="flex items-center gap-2 mb-5"></div>
-
-      <!-- 질문 카드 -->
-      <section class="bg-gradient-to-br from-sky-50/90 to-indigo-50/60 border border-sky-100 rounded-2xl p-5 shadow-sm mb-4">
-        <div class="flex items-center justify-between mb-2">
+      <!-- 질문 카드 (가로 폭을 활용해 여백 최적화) -->
+      <section class="bg-gradient-to-br from-sky-50/90 to-indigo-50/60 border border-sky-100 rounded-2xl p-4 mb-3.5 shadow-sm">
+        <div class="flex items-center justify-between mb-1.5">
           <span id="qtag" class="inline-flex items-center gap-1.5 text-xs font-extrabold text-teal-600 bg-teal-50 border border-teal-200/70 px-2.5 py-0.5 rounded-full"></span>
-          <span id="qnum" class="text-xs font-bold text-slate-400"></span>
         </div>
-        <h2 id="qtext" class="text-lg sm:text-xl font-bold text-slate-800 leading-snug"></h2>
+        <h2 id="qtext" class="text-base sm:text-lg font-bold text-slate-800 leading-snug"></h2>
         
-        <!-- 뉴스 기사 칩 (자연스럽게 줄바꿈되도록 원래 스타일로 복원) -->
-        <div id="nchip" style="display: none;" class="mt-3.5 bg-white border border-amber-200 border-l-4 border-l-amber-400 rounded-r-xl rounded-l-sm px-4 py-3 text-sm sm:text-base text-slate-700 font-medium leading-relaxed shadow-sm"></div>
+        <!-- 뉴스 기사 칩 -->
+        <div id="nchip" style="display: none;" class="mt-2.5 bg-white border border-amber-200 border-l-4 border-l-amber-400 rounded-r-xl rounded-l-sm px-3.5 py-2.5 text-sm sm:text-base text-slate-700 font-medium leading-snug shadow-sm"></div>
       </section>
 
-      <!-- 선택지 버튼 리스트 -->
-      <section id="opts" class="flex flex-col gap-2.5"></section>
+      <!-- 선택지 버튼 리스트 (태블릿/PC에서 2열 그리드로 배치해 스크롤 방지) -->
+      <section id="opts" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></section>
 
-      <!-- 피드백 박스 -->
-      <div id="fb" class="hidden mt-4 rounded-2xl p-4 border transition-all animate-fade-up">
-        <div class="flex items-start gap-3">
-          <div id="fbIcon" class="text-2xl flex-shrink-0 mt-0.5"></div>
-          <div class="flex-1">
-            <div id="fbBadge" class="text-xs font-extrabold uppercase tracking-wider mb-0.5"></div>
-            <h3 id="fbTitle" class="text-base font-bold text-slate-800 mb-1"></h3>
-            <p id="fbDesc" class="text-sm text-slate-600 leading-relaxed"></p>
-            <div id="retryHint" style="display: none;" class="inline-block mt-2 text-xs font-bold text-rose-600 bg-rose-100/80 px-2.5 py-1 rounded-lg">
-              ↩ 다시 한 번 골라볼까요?
+      <!-- 피드백 박스 (하단에 공간 확보 및 깔끔한 가로형 배치) -->
+      <div id="fb" class="hidden mt-3.5 rounded-2xl p-3.5 border transition-all animate-fade-up">
+        <div class="flex items-center gap-3">
+          <div id="fbIcon" class="text-2xl flex-shrink-0"></div>
+          <div class="flex-1 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2 mb-0.5">
+                <span id="fbBadge" class="text-xs font-extrabold uppercase tracking-wider"></span>
+                <h3 id="fbTitle" class="text-sm sm:text-base font-bold text-slate-800"></h3>
+              </div>
+              <p id="fbDesc" class="text-xs sm:text-sm text-slate-600 leading-snug"></p>
+            </div>
+            <div id="retryHint" style="display: none;" class="flex-shrink-0 text-xs font-bold text-rose-600 bg-rose-100/80 px-3 py-1.5 rounded-lg self-start sm:self-center">
+              ↩ 다시 골라볼까요?
             </div>
           </div>
         </div>
@@ -143,34 +150,41 @@
 
     </div>
 
-    <!-- 최종 결과 화면 -->
-    <div id="result" class="hidden relative z-10 p-7 sm:p-10 text-center animate-fade-up">
-      <div id="rPlanet" class="w-24 h-24 mx-auto mb-5 rounded-full bg-gradient-to-br from-amber-200 via-yellow-300 to-emerald-300 shadow-lg shadow-amber-200/70 flex items-center justify-center text-5xl animate-float-slow border-4 border-white"></div>
-      
-      <div class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold mb-2">
-        미션 클리어!
-      </div>
-      <h2 id="rTitle" class="text-2xl sm:text-3xl font-black text-slate-800 mb-2"></h2>
-      <p id="rSub" class="text-sm sm:text-base text-slate-500 max-w-sm mx-auto mb-6 leading-relaxed"></p>
-      
-      <div class="bg-sky-50/80 border border-sky-100 rounded-2xl p-5 max-w-xs mx-auto mb-6">
-        <div class="text-xs font-bold text-slate-400 mb-1">획득한 진실 에너지</div>
-        <div class="flex items-baseline justify-center gap-1">
-          <span id="rScore" class="text-5xl font-black text-teal-500"></span>
-          <span class="text-lg font-bold text-slate-400">/ 100</span>
+    <!-- 최종 결과 화면 (가로형 레이아웃으로 한눈에 보기 쉽게 구성) -->
+    <div id="result" class="hidden relative z-10 p-6 sm:p-8 animate-fade-up">
+      <div class="flex flex-col md:flex-row items-center justify-center gap-6 md:gap-10 max-w-2xl mx-auto">
+        
+        <!-- 좌측 행성 아이콘 및 점수 카드 -->
+        <div class="flex flex-col items-center">
+          <div id="rPlanet" class="w-24 h-24 mb-4 rounded-full bg-gradient-to-br from-amber-200 via-yellow-300 to-emerald-300 shadow-lg shadow-amber-200/70 flex items-center justify-center text-5xl animate-float-slow border-4 border-white"></div>
+          <div class="bg-sky-50/90 border border-sky-100 rounded-2xl px-7 py-4 text-center min-w-[200px]">
+            <div class="text-xs font-bold text-slate-400 mb-0.5">획득한 진실 에너지</div>
+            <div class="flex items-baseline justify-center gap-1">
+              <span id="rScore" class="text-4xl sm:text-5xl font-black text-teal-500"></span>
+              <span class="text-base font-bold text-slate-400">/ 100</span>
+            </div>
+          </div>
         </div>
-        <div id="rTries" class="text-xs font-medium text-slate-400 mt-2"></div>
-      </div>
 
-      <button onclick="restart()" class="w-full sm:w-auto px-8 py-3.5 bg-gradient-to-r from-sky-500 to-teal-500 hover:from-sky-600 hover:to-teal-600 text-white font-bold rounded-2xl shadow-md shadow-sky-200 transition-all active:scale-95 cursor-pointer">
-        ↺ 다시 도전하기!
-      </button>
+        <!-- 우측 결과 메시지 및 다시하기 버튼 -->
+        <div class="text-center md:text-left flex-1">
+          <div class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold mb-2">
+            미션 클리어!
+          </div>
+          <h2 id="rTitle" class="text-2xl sm:text-3xl font-black text-slate-800 mb-2"></h2>
+          <p id="rSub" class="text-sm sm:text-base text-slate-600 mb-6 leading-relaxed"></p>
+          <button onclick="restart()" class="w-full sm:w-auto px-8 py-3 bg-gradient-to-r from-sky-500 to-teal-500 hover:from-sky-600 hover:to-teal-600 text-white font-bold rounded-2xl shadow-md shadow-sky-200 transition-all active:scale-95 cursor-pointer">
+            ↺ 다시 도전하기!
+          </button>
+        </div>
+
+      </div>
     </div>
 
   </main>
 
   <script>
-    // 퀴즈 데이터 (원본과 동일한 교육 콘텐츠 유지)
+    // 퀴즈 데이터
     const Qs = [
       {
         tag: '미션 1 · 사실과 편견 구분',
@@ -249,7 +263,7 @@
     let totalTries = 0;
     let answered = false;
 
-    // 배경에 반짝이는 빛 입자 생성 (밝은 톤)
+    // 배경에 반짝이는 빛 입자 생성
     function makeSparkles() {
       const layer = document.getElementById('sparklesLayer');
       const colors = ['#38bdf8', '#fbbf24', '#34d399', '#a78bfa'];
@@ -279,13 +293,13 @@
         const d = document.createElement('div');
         d.id = 'dot' + i;
         if (i < cur) {
-          d.className = 'w-8 h-8 rounded-full bg-teal-400 text-white font-bold text-xs flex items-center justify-center shadow-sm shadow-teal-200 transition-all';
+          d.className = 'w-7 h-7 rounded-full bg-teal-400 text-white font-bold text-xs flex items-center justify-center shadow-sm shadow-teal-200 transition-all';
           d.textContent = '✓';
         } else if (i === cur) {
-          d.className = 'w-8 h-8 rounded-full bg-sky-100 border-2 border-sky-400 text-sky-700 font-extrabold text-xs flex items-center justify-center scale-105 transition-all';
+          d.className = 'w-7 h-7 rounded-full bg-sky-100 border-2 border-sky-400 text-sky-700 font-extrabold text-xs flex items-center justify-center scale-105 transition-all';
           d.textContent = i + 1;
         } else {
-          d.className = 'w-8 h-8 rounded-full bg-slate-100 border border-slate-200 text-slate-400 font-bold text-xs flex items-center justify-center transition-all';
+          d.className = 'w-7 h-7 rounded-full bg-slate-100 border border-slate-200 text-slate-400 font-bold text-xs flex items-center justify-center transition-all';
           d.textContent = i + 1;
         }
         wrap.appendChild(d);
@@ -298,7 +312,6 @@
       answered = false;
 
       document.getElementById('qtag').textContent = q.tag;
-      document.getElementById('qnum').textContent = `질문 ${cur + 1} / ${Qs.length}`;
       document.getElementById('qtext').textContent = q.q;
 
       const chip = document.getElementById('nchip');
@@ -329,12 +342,12 @@
 
       q.opts.forEach((optText, i) => {
         const btn = document.createElement('button');
-        btn.className = 'opt-btn group w-full text-left bg-white hover:bg-sky-50/80 border-2 border-slate-200/80 hover:border-sky-300 rounded-2xl p-3.5 sm:p-4 flex items-center gap-3.5 transition-all duration-200 shadow-xs cursor-pointer';
+        btn.className = 'opt-btn group w-full text-left bg-white hover:bg-sky-50/80 border-2 border-slate-200/80 hover:border-sky-300 rounded-xl p-3 flex items-center gap-3 transition-all duration-200 shadow-sm cursor-pointer';
         btn.innerHTML = `
-          <span class="olabel w-8 h-8 rounded-xl bg-slate-100 group-hover:bg-sky-100 text-slate-500 group-hover:text-sky-600 font-extrabold text-sm flex items-center justify-center flex-shrink-0 transition-colors">
+          <span class="olabel w-7 h-7 rounded-lg bg-slate-100 group-hover:bg-sky-100 text-slate-500 group-hover:text-sky-600 font-extrabold text-xs flex items-center justify-center flex-shrink-0 transition-colors">
             ${labels[i]}
           </span>
-          <span class="otext text-sm sm:text-base font-medium text-slate-700 leading-snug">
+          <span class="otext text-sm font-medium text-slate-700 leading-snug">
             ${optText}
           </span>
         `;
@@ -352,7 +365,6 @@
       const fb = document.getElementById('fb');
 
       if (idx === q.ans) {
-        // 정답 처리
         answered = true;
         score++;
 
@@ -360,9 +372,9 @@
           b.disabled = true;
           b.classList.remove('hover:bg-sky-50/80', 'hover:border-sky-300', 'cursor-pointer');
           if (i === q.ans) {
-            b.className = 'opt-btn w-full text-left bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-3.5 sm:p-4 flex items-center gap-3.5 shadow-sm animate-pop';
+            b.className = 'opt-btn w-full text-left bg-emerald-50 border-2 border-emerald-400 rounded-xl p-3 flex items-center gap-3 shadow-sm animate-pop';
             const lbl = b.querySelector('.olabel');
-            lbl.className = 'olabel w-8 h-8 rounded-xl bg-emerald-500 text-white font-extrabold text-sm flex items-center justify-center flex-shrink-0';
+            lbl.className = 'olabel w-7 h-7 rounded-lg bg-emerald-500 text-white font-extrabold text-xs flex items-center justify-center flex-shrink-0';
             lbl.textContent = '✓';
           } else {
             b.classList.add('opacity-40');
@@ -371,19 +383,18 @@
 
         const dot = document.getElementById('dot' + cur);
         if (dot) {
-          dot.className = 'w-8 h-8 rounded-full bg-teal-400 text-white font-bold text-xs flex items-center justify-center shadow-sm shadow-teal-200';
+          dot.className = 'w-7 h-7 rounded-full bg-teal-400 text-white font-bold text-xs flex items-center justify-center shadow-sm shadow-teal-200';
           dot.textContent = '✓';
         }
 
-        fb.className = 'mt-4 rounded-2xl p-4 border border-emerald-200 bg-emerald-50/90 animate-fade-up';
+        fb.className = 'mt-3.5 rounded-2xl p-3.5 border border-emerald-200 bg-emerald-50/95 animate-fade-up';
         document.getElementById('fbIcon').textContent = '🌟';
         document.getElementById('fbBadge').textContent = '진실 에너지 획득!';
-        document.getElementById('fbBadge').className = 'text-xs font-extrabold text-emerald-600 mb-0.5';
+        document.getElementById('fbBadge').className = 'text-xs font-extrabold text-emerald-600';
         document.getElementById('fbTitle').textContent = '정답이에요!';
         document.getElementById('fbDesc').textContent = q.ok;
         document.getElementById('retryHint').style.display = 'none';
 
-        // 해설을 충분히 읽을 수 있도록 전환 시간을 3.5초로 조정
         setTimeout(() => {
           cur++;
           if (cur >= Qs.length) showResult();
@@ -391,23 +402,22 @@
         }, 3500);
 
       } else {
-        // 오답 처리
         const wrongBtn = btns[idx];
         wrongBtn.disabled = true;
-        wrongBtn.className = 'opt-btn w-full text-left bg-rose-50 border-2 border-rose-300 rounded-2xl p-3.5 sm:p-4 flex items-center gap-3.5 animate-shake';
+        wrongBtn.className = 'opt-btn w-full text-left bg-rose-50 border-2 border-rose-300 rounded-xl p-3 flex items-center gap-3 animate-shake';
         const lbl = wrongBtn.querySelector('.olabel');
-        lbl.className = 'olabel w-8 h-8 rounded-xl bg-rose-400 text-white font-extrabold text-sm flex items-center justify-center flex-shrink-0';
+        lbl.className = 'olabel w-7 h-7 rounded-lg bg-rose-400 text-white font-extrabold text-xs flex items-center justify-center flex-shrink-0';
 
         setTimeout(() => {
           wrongBtn.disabled = false;
-          wrongBtn.className = 'opt-btn group w-full text-left bg-white hover:bg-sky-50/80 border-2 border-slate-200/80 hover:border-sky-300 rounded-2xl p-3.5 sm:p-4 flex items-center gap-3.5 transition-all duration-200 cursor-pointer opacity-60';
-          lbl.className = 'olabel w-8 h-8 rounded-xl bg-slate-100 text-slate-400 font-extrabold text-sm flex items-center justify-center flex-shrink-0';
+          wrongBtn.className = 'opt-btn group w-full text-left bg-white hover:bg-sky-50/80 border-2 border-slate-200/80 hover:border-sky-300 rounded-xl p-3 flex items-center gap-3 transition-all duration-200 cursor-pointer opacity-60';
+          lbl.className = 'olabel w-7 h-7 rounded-lg bg-slate-100 text-slate-400 font-extrabold text-xs flex items-center justify-center flex-shrink-0';
         }, 850);
 
-        fb.className = 'mt-4 rounded-2xl p-4 border border-rose-200 bg-rose-50/90 animate-fade-up';
+        fb.className = 'mt-3.5 rounded-2xl p-3.5 border border-rose-200 bg-rose-50/95 animate-fade-up';
         document.getElementById('fbIcon').textContent = '🧐';
         document.getElementById('fbBadge').textContent = '다시 탐색해봐요!';
-        document.getElementById('fbBadge').className = 'text-xs font-extrabold text-rose-500 mb-0.5';
+        document.getElementById('fbBadge').className = 'text-xs font-extrabold text-rose-500';
         document.getElementById('fbTitle').textContent = '조금 아쉬워요!';
         document.getElementById('fbDesc').textContent = q.bad;
         document.getElementById('retryHint').style.display = 'inline-block';
@@ -443,7 +453,6 @@
       document.getElementById('rTitle').textContent = title;
       document.getElementById('rSub').textContent = sub;
       document.getElementById('rScore').textContent = score * 5;
-      document.getElementById('rTries').textContent = `총 시도 횟수: ${totalTries}번`;
       document.getElementById('progFill').style.width = '100%';
     }
 
